@@ -4,6 +4,30 @@ A local dashboard for your Claude Code usage: cost per day, cost split by token 
 
 Usage is recorded from Claude Code's statusline into a SQLite database at `~/.claude/usage/usage.db`. The dashboard runs in a Docker container, opens that database read-only, and serves at http://localhost:10001. Nothing leaves your machine.
 
+## Screenshots
+
+Project names are blacked out in these screenshots.
+
+Totals for the selected range, and what a Pro or Max plan's limits were worth at API prices:
+
+![Summary cards and the subscription value section](docs/screenshots/overview.jpg)
+
+Cost per day split by token type, and the totals by token type, model, and project:
+
+![Daily cost chart, and cost by token type, model, and project](docs/screenshots/cost.jpg)
+
+Tokens per day, context size, cache hit rate, and cost by hour of day:
+
+![Daily tokens, context size, cache hit rate, and cost by hour charts](docs/screenshots/charts.jpg)
+
+Each session with its requests, reported and estimated cost, peak context, and cache hit rate:
+
+![Sessions table](docs/screenshots/sessions.jpg)
+
+Click a session to see its context size per request and its running cost:
+
+![Session detail with context per request and cumulative cost charts](docs/screenshots/session-detail.jpg)
+
 ## Requirements
 
 - macOS or Linux
