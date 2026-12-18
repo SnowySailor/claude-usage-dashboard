@@ -7,8 +7,8 @@ const COMPONENTS = [
   ['cache_read', 'Cache read'], ['output', 'Output'], ['web_search', 'Web search'],
 ];
 const TOKEN_KEYS = COMPONENTS.slice(0, 5);
-// Reported cost with no matching transcript usage (tracked-only mode). Gray: it's the unknown remainder.
-const UNLOGGED = ['unlogged', 'Not in transcripts'];
+// Reported cost with no matching transcript usage (tracked-only mode): compaction and subagent summaries.
+const UNLOGGED = ['unlogged', 'Compaction / subagent summary'];
 const MODEL_FAMILIES = ['opus', 'sonnet', 'haiku', 'fable'];
 const MIN_SPAN = 60_000;
 const DAY = 86_400_000;
@@ -344,7 +344,7 @@ function renderKpis(d) {
   if (d.meta.split) {
     // Tracked-only: one number. The token-type split below sums to it, with the remainder shown as its own part.
     cost = [tile('Cost', usd(k.actual), k.cost.unlogged > 0.005
-      ? `${usd(k.cost.unlogged)} not in transcripts (compaction)` : 'reported by Claude Code')];
+      ? `${usd(k.cost.unlogged)} compaction / subagent summaries` : 'reported by Claude Code')];
   } else if (!d.meta.show_actual) {
     cost = [tile('Estimated cost', usd(k.est), 'model filter on: estimated from tokens only')];
   } else {
@@ -602,7 +602,7 @@ function renderCombined(s) {
 // [key, label, color] for each cost part with data; the unlogged remainder only in tracked-only mode.
 function presentComponents(d) {
   const parts = COMPONENTS.map(([key, label], i) => [key, label, P.s[i]]).filter(([key]) => d.kpis.cost[key] > 0 || key !== 'web_search');
-  if (d.meta.split) parts.push([...UNLOGGED, P.muted]);
+  if (d.meta.split) parts.push([...UNLOGGED, P.s[6]]);
   return parts;
 }
 
@@ -610,7 +610,7 @@ function renderDailyCost(d) {
   const labels = d.daily.map((x) => fmtDay(x.day));
   const datasets = presentComponents(d).map(([key, label, color]) => barDS(label, d.daily.map((x) => x.cost[key]), color));
   $('#daily-cost-sub').textContent = d.meta.split
-    ? 'Cost reported by Claude Code, split by token type. Gray is reported cost whose tokens never reach the transcript (compaction summaries).'
+    ? 'Cost reported by Claude Code, split by token type. Purple is reported cost whose tokens never reach the transcript (compaction and subagent summaries).'
     : 'Bars are estimated from tokens × pricing.json. The line is the cost Claude Code reported.';
   if (!d.meta.split && d.meta.show_actual && d.daily.some((x) => x.actual != null)) {
     datasets.push(lineDS('Reported', d.daily.map((x) => x.actual), P.ink, { stack: 'billed', pointRadius: 3, pointBackgroundColor: P.ink, pointBorderColor: P.surface, pointBorderWidth: 2, order: -1 }));
@@ -648,13 +648,14 @@ function renderComponents(d) {
   draw('c-components', {
     type: 'bar',
     data: {
-      labels: comps.map(([, label]) => label),
+      labels: comps.map(([, label]) => label.split(/(?<=\/) /)),
       datasets: [{ label: 'Estimated cost', data: comps.map(([key]) => d.kpis.cost[key]), backgroundColor: comps.map(([, , color]) => color), borderRadius: 4, borderSkipped: 'start', maxBarThickness: 24 }],
     },
     options: options({
       horizontal: true, yFmt: usdAxis,
-      tip: { callbacks: { label: (c) => ` ${usd(c.parsed.x)} (${pct(c.parsed.x / total, 1)})`, afterLabel: (c) => (comps[c.dataIndex][0] in d.kpis.tokens ? `${compact(d.kpis.tokens[comps[c.dataIndex][0]])} tokens` : 'mostly compaction summaries') } },
+      tip: { callbacks: { label: (c) => ` ${usd(c.parsed.x)} (${pct(c.parsed.x / total, 1)})`, afterLabel: (c) => (comps[c.dataIndex][0] in d.kpis.tokens ? `${compact(d.kpis.tokens[comps[c.dataIndex][0]])} tokens` : 'compaction and subagent summaries') } },
       plugins: { valueLabels: { format: (v) => `${usd(v)} · ${pct(v / total)}` } }, padRight: 96,
+      x: { ticks: { color: P.muted, autoSkip: false } },
     }),
   });
 }

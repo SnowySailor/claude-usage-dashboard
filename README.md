@@ -68,8 +68,8 @@ Cost and limit tracking start when you install. Transcripts carry tokens but not
   - **Reported** is Claude Code's own cost figure.
   - **Estimated** is computed from token counts.
 
-  They differ slightly, because some calls are charged but never logged to the transcript, mainly compaction summaries.
-- **"Tracked data only"** (on by default) limits the view to data the reported cost fully covers. In this mode the cost appears as a single number, and its token-type split adds up to it exactly. Charged cost with no transcript tokens shows as a gray "Not in transcripts" part.
+  They differ slightly, because some calls are charged but never logged to the transcript, mainly compaction and subagent summaries.
+- **"Tracked data only"** (on by default) limits the view to data the reported cost fully covers. In this mode the cost appears as a single number, and its token-type split adds up to it exactly. Charged cost with no transcript tokens shows as a purple "Compaction / subagent summary" part.
 - **Click a session** in the table to see its context size per request (drops are compactions) and its running cost.
 - **Subscription value** appears only on a Pro or Max plan, after the tracker has recorded the plan's limits. API accounts never see it. It covers the whole account for the last 12 weeks, so the filters don't apply to it.
   - Each account is tracked on its own. If you used more than one Pro or Max account, a selector shows one account, or **All accounts**.

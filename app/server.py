@@ -246,7 +246,7 @@ def dashboard(q):
                 b["ctx_n"] += 1
 
     # Attribute each request's estimated cost to the cost event that paid for it. What an event reports beyond
-    # its requests' estimate is "unlogged": calls whose usage never reaches the transcript (e.g. compaction).
+    # its requests' estimate is "unlogged": calls whose usage never reaches the transcript (compaction and subagent summaries).
     covered = defaultdict(deque)
     for r in sorted((r for r in list(pre_range) + list(reqs) if keep(r)), key=lambda r: r["ts"]):
         covered[r["session_id"]].append(r)
